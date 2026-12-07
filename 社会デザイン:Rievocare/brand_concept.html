@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>間辺 (AWAIBE) - Brand Concept</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500&family=Noto+Serif+JP:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --color-text-main: #333333;
+            --color-text-muted: #666666;
+            --color-bg-glass: rgba(255, 255, 255, 0.4);
+            --color-border-glass: rgba(255, 255, 255, 0.6);
+            --font-serif: 'Noto Serif JP', serif;
+            --font-sans: 'Noto Sans JP', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-sans);
+            color: var(--color-text-main);
+            /* 静かで透明感があり、ほんのりノスタルジックなグラデーション */
+            background: linear-gradient(-45deg, #e2e4e6, #f8f9fa, #e9e4df, #dbe2e0);
+            background-size: 400% 400%;
+            animation: gradientBG 25s ease infinite;
+            min-height: 100vh;
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 6rem 2rem;
+        }
+
+        .container-fluid {
+            width: 100vw;
+            margin-left: calc(50% - 50vw);
+            margin-right: calc(50% - 50vw);
+        }
+
+        .glass-panel {
+            background: var(--color-bg-glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--color-border-glass);
+            border-radius: 2px;
+            padding: 4rem;
+            margin-bottom: 4rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.03);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* アニメーションの遅延 */
+        .glass-panel:nth-child(1) { animation-delay: 0.2s; }
+        .glass-panel:nth-child(2) { animation-delay: 0.6s; }
+        .glass-panel:nth-child(3) { animation-delay: 1.0s; }
+        .glass-panel:nth-child(4) { animation-delay: 1.4s; }
+
+        @keyframes fadeUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1, h2, h3, .serif {
+            font-family: var(--font-serif);
+            font-weight: 300;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            letter-spacing: 0.1em;
+            color: #222;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--color-text-muted);
+            font-size: 1rem;
+            margin-bottom: 2rem;
+            letter-spacing: 0.1em;
+        }
+
+        .tagline {
+            font-size: 1.8rem;
+            text-align: center;
+            margin: 4rem 0 6rem;
+            line-height: 2;
+            color: #444;
+            letter-spacing: 0.08em;
+        }
+
+        .section-title {
+            font-size: 1.4rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            padding-bottom: 1rem;
+            margin-bottom: 2.5rem;
+            letter-spacing: 0.1em;
+            color: #333;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 3rem;
+        }
+
+        @media (min-width: 768px) {
+            .grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        .concept-block h3 {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 0.8rem;
+            letter-spacing: 0.05em;
+        }
+
+        .concept-block p {
+            font-weight: 300;
+            font-size: 0.95rem;
+            color: #555;
+            text-align: justify;
+        }
+
+        .concept-block ul {
+            padding-left: 1.5rem;
+            color: #555;
+            font-weight: 300;
+            font-size: 0.95rem;
+        }
+
+        .concept-block li {
+            margin-bottom: 0.5rem;
+        }
+
+        .highlight-amber { color: #9c8a7b; font-weight: 400; }
+        .highlight-silver { color: #7b889c; font-weight: 400; }
+
+        .breath-line {
+            width: 1px;
+            height: 60px;
+            background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.2), transparent);
+            margin: 0 auto;
+            animation: breath 4s ease-in-out infinite;
+        }
+
+        @keyframes breath {
+            0%, 100% { opacity: 0.3; transform: scaleY(0.8); }
+            50% { opacity: 1; transform: scaleY(1.2); }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- 【第一部】AWAIBE ブランドコンセプト（ノスタルジックな背景） -->
+    <div class="container">
+        <div class="glass-panel" style="background: transparent; border: none; box-shadow: none; text-align: center;">
+            <div class="breath-line" style="margin-bottom: 3rem;"></div>
+            <img src="file:///Users/arcturus/.gemini/antigravity/brain/7a600071-32c8-4966-9338-e5abefa10d9b/awaibe_logo_temp_1778823576845.png" alt="AWAIBE Logo" style="width: 240px; margin: 0 auto 1rem auto; display: block; mix-blend-mode: multiply;">
+            <h1 style="margin-top: 0;">間辺<span style="font-size: 1.2rem; color: #888; margin-left: 12px; font-weight: 300;">AWAIBE</span></h1>
+            <p class="subtitle serif">BRAND CONCEPT & PHILOSOPHY</p>
+            <p class="tagline serif">間（あわい）を越える、風の気配。</p>
+        </div>
+
+        <div class="glass-panel">
+            <h2 class="section-title">01. Origin — 発想の原点</h2>
+            <div class="grid" style="grid-template-columns: 1fr;">
+                <div class="concept-block">
+                    <h3>発想の原点は境界をこえる力</h3>
+                    <img src="file:///Users/arcturus/.gemini/antigravity/brain/7a600071-32c8-4966-9338-e5abefa10d9b/media__1778825841427.png" alt="Inspiration" style="width: 100%; border-radius: 2px; margin: 2rem 0; box-shadow: 0 8px 30px rgba(0,0,0,0.06);">
+                    <p>「風の魅力を伝える」というテーマに向き合ったとき、ふと気づいた日常の風景がありました。</p>
+                    <p>窓辺の光と風が入る心地よい部屋がある一方で、どうしても閉鎖的になってしまう風通しの悪い部屋があること。そして、遠くで遊ぶ子供たちの声が風に乗って届いたとき、私たちは「声」を聞いているのではなく、「風が距離を繋いでくれた結果としての出来事」を感じているのだという気づきです。</p>
+                    <p>空間設計やインテリアが好きだからこそ感じる「空間の分断」を、風の力で繋ぐことができたら。遠くにいる親しい人と同じ風を共有できたら。そんな想いが、このコンセプトの原点です。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-panel">
+            <h2 class="section-title">02. Philosophy — 理念</h2>
+            <div class="grid">
+                <div class="concept-block">
+                    <h3>【Enemy】解決したい課題</h3>
+                    <p>窓のない部屋や風通しの悪い場所での「閉塞感」や「モヤっとした空気」。そして物理的な隔たりが生んでしまう、現代人の「孤独感」。</p>
+                </div>
+                <div class="concept-block">
+                    <h3>【Vision】実現したい未来</h3>
+                    <p>空間の距離だけでなく、過去の記憶や郷愁への距離も曖昧になり、いつでも大切な風景と繋がっていると信じられる未来。</p>
+                </div>
+                <div class="concept-block">
+                    <h3>【Mission】私たちが届けるもの</h3>
+                    <p>「風」という目に見えない現象を通して、空間と時間の境界を溶かし、日常のふとした瞬間に「記憶が揺らぐ」美しい体験を届けること。</p>
+                </div>
+                <div class="concept-block">
+                    <h3>【Value】大切にしていること</h3>
+                    <p>情報や映像で無理にコミュニケーションを強要するのではなく、あくまで「風の魅力（自然な気配）」を損なわずに、人の暮らしに静かに寄り添うこと。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-panel">
+            <h2 class="section-title">03. Value & Target — 価値と対象</h2>
+            <div class="grid">
+                <div class="concept-block">
+                    <h3>コア・バリュー（提供価値）</h3>
+                    <p>遠く離れた場所の風が吹いた瞬間、自分自身の「いつかの記憶」が呼び起こされる、時間と空間を超えたノスタルジックな体験。</p>
+                </div>
+                <div class="concept-block">
+                    <h3>メインターゲット（ブランドの物語）</h3>
+                    <p>都会の密室（窓が小さく風が通らない部屋）で暮らし、故郷や離れた家族を想う人。<br>直接的な電話や連絡はエネルギーがいるが、「風の気配」であれば干渉しすぎずに相手の存在をすぐそばに感じられる。</p>
+                </div>
+                <div class="concept-block" style="grid-column: 1 / -1;">
+                    <h3>展示・実演時のターゲット（デモ設定）</h3>
+                    <p>同じ家の中にいるのに、壁に隔てられている家族（窓のないテレワーク部屋とリビングなど）。物理的な距離が近くても空間が分断されている状況を「風」で繋ぎ直す体験を、直感的に伝える。</p>
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+
+    <!-- 【第二部】空間設計とマテリアル（淡い水色とベージュで分離） -->
+    <div class="container-fluid" style="background: linear-gradient(135deg, #dce4e8, #f0e9e4, #cdd6db, #e8dfd8); background-size: 400% 400%; animation: gradientBG 15s ease infinite; padding: 6rem 0;">
+        <div class="container" style="padding: 0 2rem; margin: 0 auto; max-width: 900px; padding-top: 0; padding-bottom: 0;">
+            
+            <div style="text-align: center; margin-bottom: 4rem;">
+                <h1 style="color: #4a5c68; margin-bottom: 0.5rem; font-weight: 400;">The New "Noren"</h1>
+                <p class="subtitle serif" style="color: #6a7c88; margin-bottom: 0;">MATERIAL & EXPERIENCE</p>
+                <div class="breath-line" style="background: linear-gradient(to bottom, transparent, rgba(74, 92, 104, 0.3), transparent); margin-top: 2rem;"></div>
+            </div>
+
+            <div class="glass-panel" style="background: rgba(255, 255, 255, 0.5); border: 1px solid rgba(255, 255, 255, 0.8); box-shadow: 0 10px 40px rgba(0, 50, 100, 0.03);">
+                <h2 class="section-title" style="color: #33424d; border-bottom: 1px solid rgba(51, 66, 77, 0.1);">04. Material — 境界を溶かす素材</h2>
+                <div class="grid">
+                    <div class="concept-block">
+                        <h3 style="color: #4a5c68;">【和風にならない、新しいのれん】</h3>
+                        <p style="color: #555;">「のれん」が本来持つ「空間を仕切りながらも、風や人の気配は通す」というインターフェースとしての機能を抽出。伝統的な和風イメージから完全に脱却し、モダンなギャラリーや近代建築にも馴染む洗練された佇まいを追求します。</p>
+
+                        <h3 style="color: #4a5c68; margin-top: 1.5rem;">【糸・布・透け感の追求】</h3>
+                        <p style="color: #555;">物理的な圧迫感を消し、風のわずかな揺らぎを美しく可視化するために「極限の薄さ」にこだわります。ストリングカーテン（紐のれん）のような細い糸の集合体や、極薄のオーガンジー等を用いることで、面ではなく「波打つような有機的な揺らぎ」を表現します。</p>
+                        
+                        <h3 style="color: #4a5c68; margin-top: 1.5rem;">【インビジブルな空間設計】</h3>
+                        <p style="color: #555;">電子機器としてのノイズは視界から完全に排除します。遠隔地の風を受信して人工的にのれんを揺らす（通信テクノロジーを掛け合わせる）場合でも、装置は天井レール内などに隠蔽し、「ただそこにある美しい透けた布が、ふと見えない遠くからの風を受けて静かに揺れる」という魔法のような空間体験を目指します。</p>
+                    </div>
+                    <div class="concept-block" style="display: flex; flex-direction: column; gap: 1.5rem; justify-content: center;">
+                        <div style="background: rgba(255,255,255,0.6); border: 1px solid rgba(0,0,0,0.05); border-radius: 4px; padding: 1.5rem; box-shadow: 0 4px 20px rgba(0,0,0,0.02);">
+                            <h4 style="font-family: var(--font-serif); font-weight: 400; margin: 0 0 1rem 0; color: #4a5c68; font-size: 0.95rem;">1. 風景を透かす、重ねのれん（Layered Noren）</h4>
+                            <img src="file:///Users/arcturus/.gemini/antigravity/brain/76a68c5d-7c01-4054-bcff-88f586ac6c62/media__1779787102708.jpg" alt="Layered Noren Mockup" style="width: 100%; border-radius: 2px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                        </div>
+                        <div style="background: rgba(255,255,255,0.6); border: 1px solid rgba(0,0,0,0.05); border-radius: 4px; padding: 1.5rem; box-shadow: 0 4px 20px rgba(0,0,0,0.02);">
+                            <h4 style="font-family: var(--font-serif); font-weight: 400; margin: 0 0 1rem 0; color: #4a5c68; font-size: 0.95rem;">2. パッケージ・ギフトボックス（AWAIBE Box）</h4>
+                            <img src="file:///Users/arcturus/.gemini/antigravity/brain/76a68c5d-7c01-4054-bcff-88f586ac6c62/media__1779787102708.jpg" alt="AWAIBE Gift Box" style="width: 100%; border-radius: 2px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>

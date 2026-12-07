@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>体験の足跡 (フィードバック)</title>
+    
+    <!-- Google Fonts: Noto Serif JP & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;500;700&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    
+    <style>
+        :root {
+            --color-bg-teal-dark: #040f0e;
+            --color-teal: #22c4b2;
+            --color-teal-dark: #126e64;
+            --color-teal-bright: #3ae8d5;
+            --color-gold: #ffd384;
+            --color-gold-hover: #ffe4b3;
+            --color-glass: rgba(5, 30, 26, 0.65);
+            --color-border-teal: rgba(34, 196, 178, 0.25);
+            --font-serif: 'Noto Serif JP', serif;
+            --font-sans: 'Outfit', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--color-bg-teal-dark);
+            background-image: radial-gradient(circle at 50% 30%, #072b27 0%, var(--color-bg-teal-dark) 70%);
+            color: #e4e4e7;
+            font-family: var(--font-serif);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+            letter-spacing: 0.05em;
+        }
+
+        /* Ambient floating light animation */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 20%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(34, 196, 178, 0.08) 0%, transparent 70%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 520px;
+            background: var(--color-glass);
+            border: 1px solid var(--color-border-teal);
+            border-radius: 24px;
+            padding: 40px 30px;
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.05);
+            position: relative;
+            z-index: 1;
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .author-message-card {
+            background: rgba(34, 196, 178, 0.05);
+            border: 1px dashed var(--color-border-teal);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .author-message {
+            font-size: 1.1rem;
+            color: var(--color-gold);
+            line-height: 1.8;
+            font-weight: 300;
+        }
+
+        .author-signature {
+            font-size: 0.8rem;
+            color: #a1a1aa;
+            margin-top: 8px;
+            display: block;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            color: #f4f4f5;
+            text-align: center;
+            font-weight: 400;
+            letter-spacing: 0.1em;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: #a1a1aa;
+            text-align: center;
+            margin-bottom: 35px;
+            font-weight: 300;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 0.95rem;
+            color: #ffd384;
+            font-weight: 400;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            background: rgba(4, 15, 13, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: #f4f4f5;
+            font-family: var(--font-serif);
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            border-color: var(--color-teal);
+            box-shadow: 0 0 12px rgba(34, 196, 178, 0.25);
+            background: rgba(4, 15, 13, 0.85);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+
+        /* 5-Star Rating */
+        .rating-stars {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: center;
+            gap: 12px;
+            margin: 10px 0;
+        }
+
+        .rating-stars input {
+            display: none;
+        }
+
+        .rating-stars label {
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s ease;
+        }
+
+        .rating-stars label svg {
+            width: 36px;
+            height: 36px;
+            fill: rgba(255, 255, 255, 0.1);
+            stroke: rgba(255, 255, 255, 0.15);
+            stroke-width: 1;
+            transition: fill 0.2s, stroke 0.2s, filter 0.2s;
+        }
+
+        /* Star highlight behaviors */
+        .rating-stars label:hover,
+        .rating-stars label:hover ~ label {
+            transform: scale(1.15);
+        }
+        .rating-stars label:hover svg,
+        .rating-stars label:hover ~ label svg {
+            fill: var(--color-gold-hover);
+            stroke: var(--color-gold);
+            filter: drop-shadow(0 0 4px rgba(255, 211, 132, 0.5));
+        }
+
+        .rating-stars input:checked ~ label svg {
+            fill: var(--color-gold);
+            stroke: var(--color-gold);
+            filter: drop-shadow(0 0 6px rgba(255, 211, 132, 0.6));
+        }
+
+        .rating-stars input:checked + label:hover svg,
+        .rating-stars input:checked + label:hover ~ label svg,
+        .rating-stars input:checked ~ label:hover svg,
+        .rating-stars input:checked ~ label:hover ~ label svg {
+            fill: var(--color-gold-hover);
+            stroke: var(--color-gold);
+        }
+
+        /* Submit button */
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, var(--color-teal), var(--color-teal-dark));
+            color: #e8faf8;
+            border: 1px solid rgba(34, 196, 178, 0.35);
+            border-radius: 12px;
+            padding: 16px;
+            font-family: var(--font-serif);
+            font-weight: 500;
+            font-size: 1.1rem;
+            cursor: pointer;
+            letter-spacing: 0.1em;
+            transition: all 0.3s;
+            margin-top: 15px;
+            box-shadow: 0 4px 16px rgba(13, 107, 96, 0.4);
+            outline: none;
+        }
+
+        .submit-btn:hover {
+            background: linear-gradient(135deg, var(--color-teal-bright), var(--color-teal));
+            box-shadow: 0 6px 20px rgba(34, 196, 178, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .submit-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Success Screen */
+        .success-panel {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 20px 0;
+            animation: fadeIn 0.8s forwards ease;
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(34, 196, 178, 0.1);
+            border: 1.5px solid var(--color-teal);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            animation: scaleIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .success-icon svg {
+            width: 40px;
+            height: 40px;
+            fill: none;
+            stroke: var(--color-teal);
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .success-title {
+            font-size: 1.6rem;
+            color: var(--color-gold);
+            margin-bottom: 12px;
+        }
+
+        .success-desc {
+            font-size: 1rem;
+            color: #a1a1aa;
+            line-height: 1.8;
+            font-weight: 300;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.6); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="card-container">
+        <!-- Author's Greeting -->
+        <div class="author-message-card">
+            <p class="author-message">「体験してくれてありがとうございます」</p>
+            <span class="author-signature">— 作者より</span>
+        </div>
+
+        <!-- Feedback Form -->
+        <div id="feedback-form-wrapper">
+            <h2>体験の足跡</h2>
+            <p class="subtitle">あなたの一言が、この風の一部になります</p>
+            
+            <form id="feedback-form" onsubmit="submitFeedback(event)">
+                <!-- Nickname -->
+                <div class="form-group">
+                    <label for="nickname">ニックネーム</label>
+                    <input type="text" id="nickname" required placeholder="お名前、またはペンネーム" maxlength="20">
+                </div>
+                
+                <!-- Rating -->
+                <div class="form-group">
+                    <label>満足度</label>
+                    <div class="rating-stars">
+                        <input type="radio" id="star5" name="rating" value="5" required>
+                        <label for="star5" title="大満足">
+                            <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        </label>
+                        <input type="radio" id="star4" name="rating" value="4">
+                        <label for="star4" title="満足">
+                            <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        </label>
+                        <input type="radio" id="star3" name="rating" value="3">
+                        <label for="star3" title="普通">
+                            <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        </label>
+                        <input type="radio" id="star2" name="rating" value="2">
+                        <label for="star2" title="少し不満">
+                            <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        </label>
+                        <input type="radio" id="star1" name="rating" value="1">
+                        <label for="star1" title="不満">
+                            <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- Comment -->
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label for="comment">最後に一言！</label>
+                    <textarea id="comment" required placeholder="体験の感想やメッセージをどうぞ" maxlength="200"></textarea>
+                </div>
+                
+                <button type="submit" class="submit-btn" id="btn-submit">足跡を残す</button>
+            </form>
+        </div>
+
+        <!-- Success Screen -->
+        <div class="success-panel" id="success-wrapper">
+            <div class="success-icon">
+                <svg viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </div>
+            <h3 class="success-title">足跡を残しました</h3>
+            <p class="success-desc">
+                感想をお寄せいただきありがとうございました。<br>
+                あなたの言葉は、この風の記憶の一部として大切に保管されます。
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Firebase configuration (using same config as main application)
+        const firebaseConfig = {
+            apiKey: "AIzaSyC_xlIirgaoicgTBspIfh0ntvsGrwPBLhM",
+            authDomain: "syakai-taiken.firebaseapp.com",
+            projectId: "syakai-taiken",
+            storageBucket: "syakai-taiken.firebasestorage.app",
+            messagingSenderId: "790811017652",
+            appId: "1:790811017652:web:554fdc4062e4ed0f3372e1"
+        };
+
+        let db = null;
+        try {
+            if (firebaseConfig.apiKey) {
+                firebase.initializeApp(firebaseConfig);
+                db = firebase.firestore();
+            }
+        } catch (e) {
+            console.error("Firebase initialization failed:", e);
+        }
+
+        function submitFeedback(event) {
+            event.preventDefault();
+            
+            const nickname = document.getElementById('nickname').value.trim();
+            const comment = document.getElementById('comment').value.trim();
+            const ratingInput = document.querySelector('input[name="rating"]:checked');
+            const rating = ratingInput ? parseInt(ratingInput.value) : 5;
+            
+            const btnSubmit = document.getElementById('btn-submit');
+            btnSubmit.disabled = true;
+            btnSubmit.innerText = "送信中...";
+
+            if (db) {
+                db.collection("feedbacks").add({
+                    nickname: nickname,
+                    rating: rating,
+                    comment: comment,
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp()
+                }).then(() => {
+                    showSuccess();
+                }).catch(err => {
+                    console.error("Firestore write failed:", err);
+                    showSuccess(); // Fallback to success even on network error to keep ux smooth
+                });
+            } else {
+                console.warn("Firestore not available. Simulating local success.");
+                setTimeout(showSuccess, 800);
+            }
+        }
+
+        function showSuccess() {
+            const formWrapper = document.getElementById('feedback-form-wrapper');
+            const successWrapper = document.getElementById('success-wrapper');
+            
+            formWrapper.style.display = 'none';
+            successWrapper.style.display = 'flex';
+        }
+    </script>
+</body>
+</html>

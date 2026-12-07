@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rievocare | Title Animation (White Background)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@200;300;400&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --font-serif: 'Noto Serif JP', serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            width: 100vw;
+            height: 100vh;
+            background-color: #ffffff !important;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-serif);
+            position: relative;
+        }
+
+        /* 縦整列コンテナ（画面中央配置、完全固定） */
+        .title-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 10;
+            padding: 2rem;
+            transform: none !important;
+            animation: none !important;
+        }
+
+        /* Rievocare タイトルロゴ */
+        .title-logo {
+            font-family: var(--font-serif);
+            font-size: 4.86rem;
+            font-weight: 200;
+            letter-spacing: 0.28em;
+            white-space: nowrap;
+            margin: 0;
+            padding-left: 0.28em;
+            filter: none !important;
+        }
+
+        /* ベース文字（初期ティールグラデーション） */
+        .title-logo > .char {
+            position: relative;
+            filter: blur(12px);
+            opacity: 0;
+            display: inline-block;
+            background: linear-gradient(135deg, #09625a 0%, #0d9488 35%, #14b8a6 70%, #22c4b2 100%);
+            background-clip: text !important;
+            -webkit-background-clip: text !important;
+            -webkit-text-fill-color: transparent !important;
+            color: transparent !important;
+            animation: textSweepMaster 14s cubic-bezier(0.77, 0, 0.175, 1) infinite;
+            animation-delay: calc(0.18s * var(--char-index));
+        }
+
+        /* 中庸ペース（約2.66秒間）のゆったりとした水色(#62c5e3)グラデーション層 */
+        .title-logo > .char::after {
+            content: attr(data-char);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #178fae 0%, #29a8cb 35%, #62c5e3 70%, #87daf1 100%);
+            background-clip: text !important;
+            -webkit-background-clip: text !important;
+            -webkit-text-fill-color: transparent !important;
+            color: transparent !important;
+            opacity: 0;
+            animation: cyanOverlayBalancedPace 14s cubic-bezier(0.12, 0.95, 0.2, 1) infinite;
+            animation-delay: 0s !important;
+            will-change: opacity;
+        }
+
+        /* Sfumare 新企業ロゴのスライド表示枠 */
+        .sfumare-logo-mask-wrapper {
+            margin-top: 1.8rem;
+            position: relative;
+            width: 210px;
+            height: auto;
+            min-height: 140px;
+            padding: 0;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .sfumare-logo {
+            width: 100%;
+            height: auto;
+            max-width: 210px;
+            object-fit: contain;
+            display: block;
+            opacity: 0;
+            filter: none !important;
+            /* スライド時間を中庸ペース（33%〜52% / 約2.66秒間）にしっかり保持し、52%でピタッと完全停止 */
+            animation: sfumareBalancedPaceEntrance 14s cubic-bezier(0.12, 0.95, 0.2, 1) infinite;
+            animation-delay: 0s;
+        }
+
+        /* Rievocare 文字出現・消失アニメーション */
+        @keyframes textSweepMaster {
+            0% {
+                filter: blur(14px);
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            15% {
+                filter: blur(2px);
+                opacity: 1;
+            }
+            20% {
+                filter: blur(0);
+                opacity: 1;
+                transform: translateY(0px);
+            }
+            80% {
+                filter: blur(0);
+                opacity: 1;
+                transform: translateY(0px);
+            }
+            88% {
+                filter: blur(8px);
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+            100% {
+                filter: blur(14px);
+                opacity: 0;
+                transform: translateY(12px);
+            }
+        }
+
+        /* 水色(#62c5e3)グラデーション変容：33%（4.62s）から52%（7.28s）までゆったり中庸ペースで同調 */
+        @keyframes cyanOverlayBalancedPace {
+            0%, 33% {
+                opacity: 0;
+            }
+            52% {
+                opacity: 1;
+            }
+            80% {
+                opacity: 1;
+            }
+            88%, 100% {
+                opacity: 0;
+            }
+        }
+
+        /* Sfumareロゴ：33%[4.62s]〜52%[7.28s]の約2.66秒間ゆったり滑り、52%で全体が出切った瞬間にピタッと完全固定 */
+        @keyframes sfumareBalancedPaceEntrance {
+            0%, 33% {
+                opacity: 0;
+                transform: translateX(-105%);
+            }
+            34.5% {
+                opacity: 1;
+            }
+            52%, 80% { /* 52%（7.28s）で約2.66秒間のゆったりスライドを終え、ピタッと100%完全固定 */
+                opacity: 1;
+                transform: translateX(0%);
+            }
+            88% {
+                opacity: 0;
+                transform: translateY(-6px);
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(-105%);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="title-wrapper">
+        <h1 class="title-logo">
+            <span class="char" data-char="R" style="--char-index: 0;">R</span>
+            <span class="char" data-char="i" style="--char-index: 1;">i</span>
+            <span class="char" data-char="e" style="--char-index: 2;">e</span>
+            <span class="char" data-char="v" style="--char-index: 3;">v</span>
+            <span class="char" data-char="o" style="--char-index: 4;">o</span>
+            <span class="char" data-char="c" style="--char-index: 5;">c</span>
+            <span class="char" data-char="a" style="--char-index: 6;">a</span>
+            <span class="char" data-char="r" style="--char-index: 7;">r</span>
+            <span class="char" data-char="e" style="--char-index: 8;">e</span>
+        </h1>
+
+        <!-- ゆったり中庸ペース（約2.66秒）でスライドし、52%でピタッと完成固定するSfumare新ロゴ -->
+        <div class="sfumare-logo-mask-wrapper">
+            <img src="./sfumare_logo.png" alt="Sfumare" class="sfumare-logo">
+        </div>
+    </div>
+</body>
+</html>

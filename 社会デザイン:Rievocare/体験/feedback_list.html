@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>アンケート結果一覧 (体験の足跡)</title>
+    
+    <!-- Google Fonts: Noto Serif JP & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;500;700&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+    
+    <style>
+        :root {
+            --color-bg-teal-dark: #040f0e;
+            --color-teal: #22c4b2;
+            --color-teal-dark: #126e64;
+            --color-teal-bright: #3ae8d5;
+            --color-gold: #ffd384;
+            --color-glass: rgba(5, 30, 26, 0.65);
+            --color-border-teal: rgba(34, 196, 178, 0.25);
+            --font-serif: 'Noto Serif JP', serif;
+            --font-sans: 'Outfit', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--color-bg-teal-dark);
+            background-image: radial-gradient(circle at 50% 0%, #072b27 0%, var(--color-bg-teal-dark) 80%);
+            color: #e4e4e7;
+            font-family: var(--font-serif);
+            min-height: 100vh;
+            padding: 40px 20px;
+            letter-spacing: 0.05em;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #f4f4f5;
+            font-weight: 300;
+            letter-spacing: 0.12em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 0.95rem;
+            color: #a1a1aa;
+            font-weight: 300;
+        }
+
+        /* Summary Dashboard */
+        .summary-dashboard {
+            background: var(--color-glass);
+            border: 1px solid var(--color-border-teal);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .dashboard-item {
+            text-align: center;
+        }
+
+        .dashboard-label {
+            font-size: 0.8rem;
+            color: #a1a1aa;
+            margin-bottom: 8px;
+            font-weight: 300;
+        }
+
+        .dashboard-value {
+            font-family: var(--font-sans);
+            font-size: 2.5rem;
+            font-weight: 300;
+            color: var(--color-gold);
+            line-height: 1;
+        }
+
+        .dashboard-value span {
+            font-size: 1.2rem;
+            color: #a1a1aa;
+            margin-left: 4px;
+        }
+
+        .stars-container {
+            display: flex;
+            gap: 3px;
+            justify-content: center;
+        }
+
+        .star-icon {
+            width: 20px;
+            height: 20px;
+            fill: var(--color-gold);
+        }
+
+        .star-icon.empty {
+            fill: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Action Row */
+        .action-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .count-text {
+            font-size: 0.9rem;
+            color: #a1a1aa;
+        }
+
+        .refresh-btn {
+            background: rgba(34, 196, 178, 0.1);
+            color: var(--color-teal);
+            border: 1px solid var(--color-border-teal);
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-family: var(--font-serif);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        .refresh-btn:hover {
+            background: rgba(34, 196, 178, 0.2);
+            color: var(--color-teal-bright);
+        }
+
+        /* Feedback Cards List */
+        .feedback-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .feedback-card {
+            background: var(--color-glass);
+            border: 1px solid var(--color-border-teal);
+            border-radius: 16px;
+            padding: 25px;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s;
+        }
+
+        .feedback-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 10px;
+        }
+
+        .card-user {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .nickname {
+            font-size: 1.1rem;
+            color: #f4f4f5;
+            font-weight: 500;
+        }
+
+        .timestamp {
+            font-size: 0.75rem;
+            color: #71717a;
+            font-family: var(--font-sans);
+        }
+
+        .comment {
+            font-size: 0.95rem;
+            color: #e4e4e7;
+            line-height: 1.6;
+            font-weight: 300;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        /* Loading & Empty states */
+        .loading-state, .empty-state {
+            text-align: center;
+            padding: 50px 0;
+            color: #a1a1aa;
+            font-size: 1.1rem;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(34, 196, 178, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--color-teal);
+            animation: spin 1s ease infinite;
+            margin: 0 auto 20px auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 600px) {
+            .summary-dashboard {
+                flex-direction: column;
+                gap: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>体験の足跡</h1>
+            <p class="subtitle">来場者から届いたアンケート結果の一覧です</p>
+        </header>
+
+        <!-- Summary Dashboard -->
+        <div class="summary-dashboard" id="dashboard" style="display: none;">
+            <div class="dashboard-item">
+                <p class="dashboard-label">総回答数</p>
+                <p class="dashboard-value" id="val-total">0<span>票</span></p>
+            </div>
+            <div class="dashboard-item">
+                <p class="dashboard-label">平均満足度</p>
+                <p class="dashboard-value" id="val-average">0.0</p>
+                <div class="stars-container" id="average-stars"></div>
+            </div>
+        </div>
+
+        <!-- Action Row -->
+        <div class="action-row">
+            <div class="count-text" id="count-text">データを読み込み中...</div>
+            <button class="refresh-btn" onclick="loadFeedbacks()">更新する</button>
+        </div>
+
+        <!-- List Container -->
+        <div class="feedback-list" id="feedback-list-container">
+            <div class="loading-state" id="loading-view">
+                <div class="spinner"></div>
+                <p>データベースに接続しています...</p>
+            </div>
+            <div class="empty-state" id="empty-view" style="display: none;">
+                <p>アンケート回答はまだありません。</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Firebase configuration (using same config as main application)
+        const firebaseConfig = {
+            apiKey: "AIzaSyC_xlIirgaoicgTBspIfh0ntvsGrwPBLhM",
+            authDomain: "syakai-taiken.firebaseapp.com",
+            projectId: "syakai-taiken",
+            storageBucket: "syakai-taiken.firebasestorage.app",
+            messagingSenderId: "790811017652",
+            appId: "1:790811017652:web:554fdc4062e4ed0f3372e1"
+        };
+
+        let db = null;
+        try {
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.firestore();
+        } catch (e) {
+            console.error("Firebase initialization failed:", e);
+            document.getElementById('count-text').textContent = "エラー: データベース初期化失敗";
+        }
+
+        // Star template helper
+        function generateStarsHTML(rating) {
+            let html = '';
+            for (let i = 1; i <= 5; i++) {
+                if (i <= rating) {
+                    html += `<svg class="star-icon" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
+                } else {
+                    html += `<svg class="star-icon empty" viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>`;
+                }
+            }
+            return html;
+        }
+
+        // Format timestamp
+        function formatTimestamp(ts) {
+            if (!ts) return '---';
+            const date = ts.toDate ? ts.toDate() : new Date(ts);
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            const hh = String(date.getHours()).padStart(2, '0');
+            const mm = String(date.getMinutes()).padStart(2, '0');
+            return `${y}/${m}/${d} ${hh}:${mm}`;
+        }
+
+        function loadFeedbacks() {
+            if (!db) return;
+
+            const listContainer = document.getElementById('feedback-list-container');
+            const loadingView = document.getElementById('loading-view');
+            const emptyView = document.getElementById('empty-view');
+            const dashboard = document.getElementById('dashboard');
+            
+            // Show loading
+            loadingView.style.display = 'block';
+            emptyView.style.display = 'none';
+            
+            // Remove existing cards
+            const existingCards = listContainer.querySelectorAll('.feedback-card');
+            existingCards.forEach(c => c.remove());
+
+            db.collection("feedbacks").orderBy("timestamp", "desc").get().then(snapshot => {
+                loadingView.style.display = 'none';
+                
+                if (snapshot.empty) {
+                    emptyView.style.display = 'block';
+                    dashboard.style.display = 'none';
+                    document.getElementById('count-text').textContent = "総数: 0件";
+                    return;
+                }
+
+                dashboard.style.display = 'flex';
+                const total = snapshot.size;
+                document.getElementById('count-text').textContent = `最新順に表示中 （総数: ${total}件）`;
+                document.getElementById('val-total').innerHTML = `${total}<span>票</span>`;
+
+                let ratingSum = 0;
+                
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    const rating = data.rating || 5;
+                    ratingSum += rating;
+
+                    // Create card element
+                    const card = document.createElement('div');
+                    card.className = 'feedback-card';
+                    card.innerHTML = `
+                        <div class="card-header">
+                            <div class="card-user">
+                                <span class="nickname">${escapeHTML(data.nickname || '匿名')}</span>
+                                <span class="timestamp">${formatTimestamp(data.timestamp)}</span>
+                            </div>
+                            <div class="stars-container">
+                                ${generateStarsHTML(rating)}
+                            </div>
+                        </div>
+                        <p class="comment">${escapeHTML(data.comment || '')}</p>
+                    `;
+                    listContainer.appendChild(card);
+                });
+
+                // Set dashboard average
+                const avg = (ratingSum / total).toFixed(1);
+                document.getElementById('val-average').textContent = avg;
+                document.getElementById('average-stars').innerHTML = generateStarsHTML(Math.round(avg));
+
+            }).catch(err => {
+                console.error("Error getting documents: ", err);
+                loadingView.style.display = 'none';
+                document.getElementById('count-text').textContent = "エラー: データの取得に失敗しました。";
+            });
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/[&<>'"]/g, 
+                tag => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    "'": '&#39;',
+                    '"': '&quot;'
+                }[tag] || tag)
+            );
+        }
+
+        // Initial Load
+        window.onload = loadFeedbacks;
+    </script>
+</body>
+</html>

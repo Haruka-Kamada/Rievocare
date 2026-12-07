@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>風の記憶 - あなたの記憶の風</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400&family=Inter:wght@200;300;400&display=swap" rel="stylesheet">
+    <!-- Firebase Compat SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+    <style>
+        :root {
+            --color-bg: #070709;
+            --color-glass: rgba(18, 18, 22, 0.7);
+            --color-border: rgba(255, 255, 255, 0.08);
+            --font-serif: 'Noto Serif JP', serif;
+            --font-sans: 'Inter', sans-serif;
+            --accent-color: #ffd384; /* シャンパンゴールド */
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #001a2a !important;
+            color: #e4e4e7;
+            font-family: var(--font-sans);
+            overflow-x: hidden;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .background-glow {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #001a2a !important;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .container {
+            position: relative;
+            z-index: 5;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 0.4rem 1.5rem 1.5rem 1.5rem !important;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.8rem;
+            box-sizing: border-box;
+        }
+
+        /* プレミアムなタイトル表示 */
+        header {
+            text-align: center;
+            margin-top: 0 !important;
+            width: 100%;
+        }
+
+        h1 {
+            font-family: var(--font-serif);
+            margin-top: 0 !important;
+            padding-top: 0 !important;
+            font-weight: 300;
+            font-size: 1.4rem;
+            letter-spacing: 0.15em;
+            color: #f4f4f5;
+            margin: 0 0 0.4rem 0;
+        }
+
+        .subtitle {
+            font-size: 0.75rem;
+            color: #a1a1aa;
+            letter-spacing: 0.05em;
+            margin: 0;
+        }
+
+        /* アニメーション用 Canvas */
+        .canvas-container {
+            width: 100%;
+            aspect-ratio: 2 / 3; /* スマートフォン用に縦長に調整 */
+            background: #001a2a !important;
+            border: 1px solid var(--color-border);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.9), 0 10px 30px rgba(0, 0, 0, 0.4);
+            position: relative;
+        }
+
+        #demoCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* ギャラリーカードセクション */
+        .gallery-section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .section-title {
+            font-family: var(--font-serif);
+            font-weight: 300;
+            font-size: 1rem;
+            color: var(--accent-color);
+            letter-spacing: 0.08em;
+            margin: 0 0 0.5rem 0;
+            border-left: 2px solid var(--accent-color);
+            padding-left: 0.6rem;
+        }
+
+        .gallery-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: var(--color-glass);
+            border: 1px solid var(--color-border);
+            padding: 0.8rem;
+            border-radius: 18px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            opacity: 0;
+            transform: translateY(15px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .gallery-card.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .card-img-wrapper {
+            width: 72px;
+            height: 72px;
+            border-radius: 10px;
+            overflow: hidden;
+            flex-shrink: 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .card-label {
+            font-size: 0.65rem;
+            color: var(--accent-color);
+            font-weight: 500;
+            letter-spacing: 0.05em;
+        }
+
+        .card-text {
+            font-size: 0.82rem;
+            color: #f4f4f5;
+            line-height: 1.4;
+            font-weight: 300;
+            word-wrap: break-word;
+        }
+
+        /* モバイルスプラッシュ画面（音声自動再生制限解除用） */
+        .splash-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #001a2a !important;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            box-sizing: border-box;
+            transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .splash-panel {
+            background: rgba(18, 18, 22, 0.8);
+            border: 1px solid var(--color-border);
+            border-radius: 32px;
+            padding: 3rem 2rem;
+            width: 100%;
+            max-width: 380px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+            text-align: center;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+        }
+
+        .splash-title {
+            font-family: var(--font-serif);
+            font-weight: 300;
+            font-size: 1.6rem;
+            letter-spacing: 0.15em;
+            color: #f4f4f5;
+            line-height: 1.8;
+        }
+
+        .splash-desc {
+            font-size: 0.8rem;
+            color: #a1a1aa;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .splash-btn {
+            background: #f4f4f5;
+            color: #070709;
+            border: none;
+            border-radius: 50px;
+            padding: 1.1rem 3rem;
+            font-family: var(--font-serif);
+            font-size: 1rem;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.15);
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .splash-btn:active {
+            transform: scale(0.96);
+            background: #ffffff;
+        }
+
+        /* 案内テキスト */
+        .footer-note {
+            font-size: 0.72rem;
+            color: #71717a;
+            text-align: center;
+            line-height: 1.6;
+            margin-top: 0 !important;
+            width: 100%;
+        }
+
+        /* ローディングインジケータ */
+        .loading-text {
+            font-family: var(--font-serif);
+            font-size: 1rem;
+            color: #a1a1aa;
+            letter-spacing: 0.1em;
+            animation: pulse 1.8s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1.0; }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="bgWindCanvas" class="page-background-canvas"></canvas>
+    <div class="background-glow"></div>
+
+    <!-- Loading Splash -->
+    <div id="loading-splash" class="splash-overlay">
+        <div class="loading-text">記憶を読み込んでいます...</div>
+    </div>
+
+    <!-- Play Splash -->
+    <div id="play-splash" class="splash-overlay" style="display: none; opacity: 0;">
+        <div class="splash-panel">
+            <div class="splash-title">風の記憶</div>
+            <p class="splash-desc">
+                あなたの記憶の風が、ひとつの形に溶け合っていきます。<br>
+                音声をONにして、扉をひらいてください。
+            </p>
+            <button class="splash-btn" id="btn-enter">記憶をひらく</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>あなたの風の記憶</h1>
+            <p class="subtitle">Shared Wind Memory</p>
+        </header>
+
+        <div class="canvas-container">
+            <canvas id="demoCanvas"></canvas>
+        </div>
+
+        <div class="gallery-section">
+            <h2 class="section-title">思い出の風</h2>
+            <div id="gallery-container">
+                <!-- 動的追加されるカード -->
+            </div>
+        </div>
+
+        <div class="footer-note">
+            画面のスクリーンショットを撮ることで、<br>
+            いつでもこのシルエットと言葉をお手元に残せます。
+        </div>
+    </div>
+
+    <script>
+        // --- 0. Firebase設定と初期化 ---
+        // ※ index.html と同一の設定値に書き換えてください。
+        const firebaseConfig = {
+            apiKey: "AIzaSyC_xlIirgaoicgTBspIfh0ntvsGrwPBLhM",
+            authDomain: "syakai-taiken.firebaseapp.com",
+            projectId: "syakai-taiken",
+            storageBucket: "syakai-taiken.firebasestorage.app",
+            messagingSenderId: "790811017652",
+            appId: "1:790811017652:web:554fdc4062e4ed0f3372e1"
+        };
+
+        // Firebaseが初期化されているか確認
+        let db = null;
+        try {
+            if (firebaseConfig.apiKey && firebaseConfig.apiKey !== "placeholder-api-key") {
+                firebase.initializeApp(firebaseConfig);
+                db = firebase.firestore();
+            }
+        } catch (e) {
+            console.error("Firebase init error:", e);
+        }
+
+        // --- 1. グローバル変数 ---
+        let shareData = null;
+        let demoLoopId = null;
+        let demoStartTime = null;
+        let flowingImages = [];
+        let soundPlayed = [false, false, false];
+        let customSilhouetteMask = null;
+        let captureBgColor = '#001a2a';
+        let bufferCanvas = null;
+        let bufferCtx = null;
+        let outerMaskCanvas = null;
+        let outerMaskCtx = null;
+        let maskColorCanvas = null;
+        let maskColorCtx = null;
+
+        const demoCanvas = document.getElementById('demoCanvas');
+        const demoCtx = demoCanvas.getContext('2d');
+
+        // 音声の定義
+        const sePenEraser = new Audio('audio/\u30d8\u309a\u30f3\u3001\u6d88\u3057\u30b3\u3099\u30e0\uff08\u30cb\u30e5\u30fc\u30b9\u30bf\u30a4\u30c8\u30eb\u8868\u793a3\uff09.mp3');
+        const seTransition = new Audio('audio/\u6b21\u3078\u3001\u6c7a\u5b9a\u3001\u9077\u79fb\uff08\u30d5\u309a\u30ec\u30bb\u3099\u30f3\u30bf\u30a4\u30c8\u30eb\u8868\u793a2\uff09.mp3');
+
+        function playSE(audio, rate = 1.0) {
+
+            if (!audio) return;
+            audio.playbackRate = rate;
+            audio.currentTime = 0;
+            audio.play().catch(e => console.warn("Audio play blocked:", e));
+        }
+
+        // 詩的な風の記憶のトリガーカード定義（スマホ側での復元用）
+        const stepMemoryTriggers = [
+            [
+                "教室の白いカーテンを揺らした、春のぬるい風",
+                "夕暮れの、雨の匂いが混ざった冷たい風",
+                "夏の朝、暑くなる前の少しひんやりした風",
+                "誰もいない冬の帰り道、頬を刺した冷たい突風",
+                "夕立が来る直前の、ざわざわした湿っぽい風",
+                "自転車のペダルを強く漕いだ時に感じた、新緑 of 風", // 新緑の風
+                "秋の運動場の片隅で、乾いた落ち葉を舞い上げた風",
+                "図書室の開いた窓から流れ込む、古い本と埃の風",
+                "縁側で冷たいスイカを食べながら浴びた、夕方の風",
+                "初雪が降りそうな日の朝、マフラーに顔をうずめた冷たい風"
+            ],
+            [
+                "遊園地で悲鳴とともにすり抜けた、高速の風",
+                "おばあちゃん家の縁側で浴びた、蚊取り線香の匂いの風",
+                "エアコンの効いた部屋に入った時の、涼しい風",
+                "海の近くで、潮の匂いを乗せて吹いてきた強い風",
+                "夜遅く、静まり返ったベランダで浴びた乾いた風",
+                "木漏れ日の森の中を歩いた時の、土と葉の匂いがする風",
+                "トンネルを抜けた電車の窓から入ってきた、山の冷やりとした風",
+                "雨上がりの濡れたアスファルトを乾かしていく、生温かい風",
+                "高層ビルの間を通り抜ける、ゴーゴーと鳴る冷たいビル風",
+                "花火大会の帰り道、浴衣の袖を揺らした少し湿った夏の夜風"
+            ],
+            [
+                "誰かと並んで歩いていた時の、穏やかな風",
+                "一人で寂しさに耐えていた時の、身を切るような冬の風",
+                "運動会の砂埃のなかで、走り抜けた瞬間の熱い風",
+                "お祝いの日の、どこか優しくて晴れがましい風",
+                "秘密の話をそっとかき消すような、ざわざわした夜の風",
+                "遠く離れた街へ旅立つ友人の、背中を押すような強い追い風",
+                "喧嘩したあとの帰り道、涙を乾かしてくれた冷たい夕風",
+                "大切な約束の場所へ向かう時の、胸が高鳴る春のそよ風",
+                "試験が終わって校門を出た時の、すべてが解放されたような軽い風",
+                "誰も知らない秘密基地で、二人きりで聴いた梢を揺らす風"
+            ]
+        ];
+
+        // Helper to convert RGB to hex color string
+        function rgbToHex(r, g, b) {
+            return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+        }
+
+                // --- 2. データの取得と初期化 ---
+        window.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const docId = urlParams.get('id');
+
+            // 1. Firestore ID (?id=...) での読み込み
+            if (docId && db) {
+                try {
+                    const doc = await db.collection("shares").doc(docId).get();
+                    if (doc.exists) {
+                        shareData = doc.data();
+                        initializePage(shareData);
+                        return;
+                    }
+                } catch (err) {
+                    console.error("Firestore retrieval error:", err);
+                }
+            }
+
+            // 2. ローカルストレージ／セッションストレージからの実データ（本人のカメラ写真シルエット＆描画）復元
+            try {
+                const savedMemories = localStorage.getItem('saved_wind_memories');
+                const savedSilhouette = sessionStorage.getItem('saved_wind_silhouette') || localStorage.getItem('saved_wind_silhouette');
+                
+                if (savedMemories) {
+                    const parsed = JSON.parse(savedMemories);
+                    if (Array.isArray(parsed) && parsed.length > 0 && parsed[0].image) {
+                        shareData = {
+                            drawings: parsed,
+                            customSilhouetteMask: savedSilhouette || null,
+                            captureBgColor: '#001a2a'
+                        };
+                        initializePage(shareData);
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn("Local storage retrieval failed:", e);
+            }
+
+            // 3. データ未検出時のみモックアップ読み込み
+            loadMockupData();
+        });
+
+
+        // 実際のカメラ撮影AI切り抜き（MediaPipe）と同一精度のリアルな人物写真シルエットマスクの生成
+        function generateRealCameraSilhouettePNG() {
+            return "data:image/png;base64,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";
+        }
+    
+
+function loadMockupData() {
+            const maskDataUrl = generateRealCameraSilhouettePNG();
+
+            // Card 1: 教室の白いカーテンを揺らした、春のぬるい風（マゼンタ×エメラルドグリーン） 教室の白いカーテンを揺らした、春のぬるい風（マゼンタ×エメラルドグリーン）
+            const canvas1 = document.createElement('canvas');
+            canvas1.width = 400; canvas1.height = 400;
+            const ctx1 = canvas1.getContext('2d');
+            ctx1.fillStyle = '#0c0814';
+            ctx1.fillRect(0, 0, 400, 400);
+
+            ctx1.lineWidth = 32;
+            ctx1.lineCap = 'round';
+            ctx1.lineJoin = 'round';
+            ctx1.strokeStyle = '#d946ef';
+            ctx1.shadowColor = '#e879f9';
+            ctx1.shadowBlur = 18;
+            ctx1.beginPath();
+            ctx1.moveTo(40, 120);
+            ctx1.bezierCurveTo(120, 40, 220, 180, 320, 100);
+            ctx1.stroke();
+
+            ctx1.lineWidth = 42;
+            ctx1.strokeStyle = '#10b981';
+            ctx1.shadowColor = '#34d399';
+            ctx1.shadowBlur = 22;
+            ctx1.beginPath();
+            ctx1.moveTo(100, 320);
+            ctx1.bezierCurveTo(180, 240, 280, 360, 360, 270);
+            ctx1.stroke();
+
+            ctx1.fillStyle = '#f472b6';
+            for (let i = 0; i < 15; i++) {
+                ctx1.beginPath();
+                ctx1.arc(60 + i * 20 + Math.sin(i)*10, 100 + (i%5)*40, 3 + (i%3)*2, 0, Math.PI * 2);
+                ctx1.fill();
+            }
+
+            // Card 2: 海の近くで、潮の匂いを乗せて吹いてきた強い風（オーシャンブルー×シアン）
+            const canvas2 = document.createElement('canvas');
+            canvas2.width = 400; canvas2.height = 400;
+            const ctx2 = canvas2.getContext('2d');
+            ctx2.fillStyle = '#06121e';
+            ctx2.fillRect(0, 0, 400, 400);
+
+            ctx2.lineWidth = 26;
+            ctx2.lineCap = 'round';
+            ctx2.strokeStyle = '#0284c7';
+            ctx2.shadowColor = '#38bdf8';
+            ctx2.shadowBlur = 16;
+            ctx2.beginPath();
+            ctx2.moveTo(30, 220);
+            ctx2.bezierCurveTo(120, 80, 260, 340, 370, 180);
+            ctx2.stroke();
+
+            ctx2.lineWidth = 18;
+            ctx2.strokeStyle = '#06b6d4';
+            ctx2.shadowColor = '#67e8f9';
+            ctx2.shadowBlur = 12;
+            ctx2.beginPath();
+            ctx2.moveTo(40, 120);
+            ctx2.bezierCurveTo(150, 280, 240, 60, 360, 240);
+            ctx2.stroke();
+
+            ctx2.fillStyle = '#e0f2fe';
+            for (let i = 0; i < 25; i++) {
+                ctx2.beginPath();
+                ctx2.arc((i * 17) % 360 + 20, (i * 29) % 360 + 20, 2 + (i % 4), 0, Math.PI * 2);
+                ctx2.fill();
+            }
+
+            // Card 3: 誰かと並んで歩いていた時の、穏やかな風（ピンク×ゴールド×シアン）
+            const canvas3 = document.createElement('canvas');
+            canvas3.width = 400; canvas3.height = 400;
+            const ctx3 = canvas3.getContext('2d');
+            ctx3.fillStyle = '#160a18';
+            ctx3.fillRect(0, 0, 400, 400);
+
+            ctx3.lineWidth = 22;
+            ctx3.lineCap = 'round';
+            ctx3.strokeStyle = '#f43f5e';
+            ctx3.shadowColor = '#fb7185';
+            ctx3.shadowBlur = 14;
+            ctx3.beginPath();
+            ctx3.moveTo(30, 150);
+            ctx3.bezierCurveTo(140, 180, 240, 110, 370, 160);
+            ctx3.stroke();
+
+            ctx3.lineWidth = 24;
+            ctx3.strokeStyle = '#f59e0b';
+            ctx3.shadowColor = '#fbbf24';
+            ctx3.shadowBlur = 16;
+            ctx3.beginPath();
+            ctx3.moveTo(30, 250);
+            ctx3.bezierCurveTo(140, 210, 240, 290, 370, 240);
+            ctx3.stroke();
+
+            ctx3.lineWidth = 14;
+            ctx3.strokeStyle = '#06b6d4';
+            ctx3.shadowColor = '#22d3ee';
+            ctx3.shadowBlur = 10;
+            ctx3.beginPath();
+            ctx3.moveTo(30, 320);
+            ctx3.bezierCurveTo(150, 280, 250, 350, 370, 310);
+            ctx3.stroke();
+
+            const stampColors = ['#f472b6', '#38bdf8', '#34d399', '#fbbf24'];
+            for (let i = 0; i < 30; i++) {
+                ctx3.fillStyle = stampColors[i % stampColors.length];
+                ctx3.beginPath();
+                ctx3.arc((i * 13) % 360 + 20, (i * 23) % 360 + 20, 3 + (i % 3), 0, Math.PI * 2);
+                ctx3.fill();
+            }
+
+            const mockup = {
+                drawings: [
+                    { question: "教室の白いカーテンを揺らした、春のぬるい風", image: canvas1.toDataURL(), bgColor: '#0c0814' },
+                    { question: "海の近くで、潮の匂いを乗せて吹いてきた強い風", image: canvas2.toDataURL(), bgColor: '#06121e' },
+                    { question: "誰かと並んで歩いていた時の、穏やかな風", image: canvas3.toDataURL(), bgColor: '#160a18' }
+                ],
+                customSilhouetteMask: maskDataUrl,
+                captureBgColor: '#001a2a'
+            };
+            initializePage(mockup);
+        }
+
+        // ページ構築
+        function initializePage(data) {
+            captureBgColor = data.captureBgColor || '#001a2a';
+            document.body.style.backgroundColor = captureBgColor;
+
+            // 1. ギャラリー部分のHTML生成
+            const container = document.getElementById('gallery-container');
+            container.innerHTML = '';
+            const titlesJp = ["1つ目の風の記憶", "2つ目の風の記憶", "3つ目の風の記憶"];
+
+            data.drawings.forEach((draw, i) => {
+                if (!draw.image) return;
+                const card = document.createElement('div');
+                card.className = 'gallery-card';
+                card.innerHTML = `
+                    <div class="card-img-wrapper" style="background: ${draw.bgColor || '#09090b'}">
+                        <img src="${draw.image}">
+                    </div>
+                    <div class="card-info">
+                        <span class="card-label">${titlesJp[i]}</span>
+                        <span class="card-text">「${draw.question}」</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            // 2. マスク画像（シルエット）のロード
+            if (data.customSilhouetteMask) {
+                const img = new Image();
+                img.onload = () => {
+                    customSilhouetteMask = img;
+                    proceedToSplash();
+                };
+                img.onerror = () => {
+                    proceedToSplash(); // フォールバック（デフォルトシルエット）
+                };
+                img.src = data.customSilhouetteMask;
+            } else {
+                proceedToSplash();
+            }
+        }
+
+        function proceedToSplash() {
+            const loader = document.getElementById('loading-splash');
+            const playSplash = document.getElementById('play-splash');
+            const urlParams = new URLSearchParams(window.location.search);
+            const isAuto = urlParams.get('auto') === '1' || window.self !== window.top || !urlParams.get('id');
+
+            loader.style.opacity = '0';
+            setTimeout(() => {
+                loader.style.display = 'none';
+                if (isAuto) {
+                    // 自動再生（スマホプレビュー表示時）
+                    startMobileDemo();
+                } else {
+                    playSplash.style.display = 'flex';
+                    setTimeout(() => {
+                        playSplash.style.opacity = '1';
+                    }, 50);
+                }
+            }, 500);
+        }
+
+        // 「記憶をひらく」ボタンのクリック
+        document.getElementById('btn-enter').onclick = () => {
+            // モバイルブラウザのオーディオ権限を解除
+            playSE(seTransition);
+            
+            const playSplash = document.getElementById('play-splash');
+            playSplash.style.opacity = '0';
+            setTimeout(() => {
+                playSplash.style.display = 'none';
+                startMobileDemo();
+            }, 1200);
+        };
+
+        // --- 3. デモアニメーション制御 ---
+        function startMobileDemo() {
+            // Canvasサイズの設定 (親コンテナの境界にあわせる)
+                        const holder = demoCanvas.parentElement;
+            const rect = holder.getBoundingClientRect();
+            const w = rect.width > 0 ? rect.width : (holder.clientWidth || 320);
+            const h = rect.height > 0 ? rect.height : (holder.clientHeight || 480);
+            demoCanvas.width = w;
+            demoCanvas.height = h;
+
+
+            // 風の画像をロード
+            flowingImages = [];
+            shareData.drawings.forEach((draw, i) => {
+                if (draw.image) {
+                    const img = new Image();
+                    img.src = draw.image;
+                    const scale = 1.0 + Math.random() * 0.15;
+                    const speedY = 12 + Math.random() * 16;
+                    const angleRad = (15 + i * 10 + Math.random() * 5) * Math.PI / 180;
+                    const speedX = speedY * Math.tan(angleRad);
+                    flowingImages.push({
+                        img,
+                        yOffset : Math.random() * (rect.height * scale),
+                        xOffset : Math.random() * (rect.width * scale),
+                        speedY,
+                        speedX,
+                        phase   : Math.random() * Math.PI * 2,
+                        scale
+                    });
+                }
+            });
+
+            demoStartTime = Date.now();
+            soundPlayed = [false, false, false];
+
+            // ギャラリーカードを時間差でスライドアップ表示
+            const cards = document.querySelectorAll('.gallery-card');
+            setTimeout(() => {
+                cards.forEach((card, idx) => {
+                    setTimeout(() => {
+                        card.classList.add('show');
+                    }, idx * 1500); // 1.5秒間隔で表示
+                });
+            }, 1000);
+
+            if (demoLoopId) cancelAnimationFrame(demoLoopId);
+            runDemoLoop();
+        }
+
+        // アニメーションループ
+                
+        function createFeatheredCanvas(sourceImg) {
+            const canvas = document.createElement('canvas');
+            const w = sourceImg.naturalWidth || sourceImg.width || 400;
+            const h = sourceImg.naturalHeight || sourceImg.height || 400;
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(sourceImg, 0, 0, w, h);
+            ctx.globalCompositeOperation = 'destination-out';
+
+            const borderSize = Math.min(w, h) * 0.15;
+            const gradTop = ctx.createLinearGradient(0, 0, 0, borderSize);
+            gradTop.addColorStop(0, 'rgba(0,0,0,1)'); gradTop.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = gradTop; ctx.fillRect(0, 0, w, borderSize);
+
+            const gradBottom = ctx.createLinearGradient(0, h, 0, h - borderSize);
+            gradBottom.addColorStop(0, 'rgba(0,0,0,1)'); gradBottom.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = gradBottom; ctx.fillRect(0, h - borderSize, w, borderSize);
+
+            const gradLeft = ctx.createLinearGradient(0, 0, borderSize, 0);
+            gradLeft.addColorStop(0, 'rgba(0,0,0,1)'); gradLeft.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = gradLeft; ctx.fillRect(0, 0, borderSize, h);
+
+            const gradRight = ctx.createLinearGradient(w, 0, w - borderSize, 0);
+            gradRight.addColorStop(0, 'rgba(0,0,0,1)'); gradRight.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = gradRight; ctx.fillRect(w - borderSize, 0, borderSize, h);
+
+            return canvas;
+        }
+
+        function createCircularFeatheredCanvas(sourceImg) {
+            const canvas = document.createElement('canvas');
+            const w = sourceImg.naturalWidth || sourceImg.width || 400;
+            const h = sourceImg.naturalHeight || sourceImg.height || 400;
+            canvas.width = w; canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(sourceImg, 0, 0, w, h);
+            ctx.globalCompositeOperation = 'destination-in';
+            const cx = w / 2; const cy = h / 2;
+            const radius = Math.min(w, h) / 2;
+            const radGrad = ctx.createRadialGradient(cx, cy, radius * 0.45, cx, cy, radius);
+            radGrad.addColorStop(0, 'rgba(0,0,0,1)');
+            radGrad.addColorStop(0.85, 'rgba(0,0,0,0.8)');
+            radGrad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = radGrad;
+            ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.fill();
+            return canvas;
+        }
+
+        function drawFlowingInterior(targetCtx, data, i, elapsed, time, cx, cy, w, h) {
+            if (!data.img.complete || data.img.naturalWidth === 0) return;
+            if (!demoStartTime) return;
+
+            const T_starts = [0.8, 2.2, 3.6];
+            const T_start = T_starts[i];
+            const t = elapsed - T_start;
+            if (t < 0) return;
+
+            const T_trans = 1.8;
+            let fgAlpha = 0.85;
+            if (t < T_trans) {
+                const p = t / T_trans;
+                fgAlpha = 0.85 * (1 - Math.pow(1 - p, 3));
+            }
+
+            if (!data.featheredCanvas && data.img.complete && data.img.naturalWidth > 0) {
+                data.featheredCanvas = createFeatheredCanvas(data.img);
+            }
+            const drawImg = data.featheredCanvas || data.img;
+
+            const imgW = w * data.scale;
+            const imgH = h * data.scale;
+
+            targetCtx.save();
+            targetCtx.globalCompositeOperation = 'screen';
+            targetCtx.globalAlpha = fgAlpha * (0.65 + Math.sin(time * 1.0 + data.phase) * 0.25);
+            const swayX = Math.sin(time * 0.5 + data.phase) * 14;
+            const drawX = cx - imgW / 2 + swayX + data.xOffset;
+            const drawY = -data.yOffset;
+
+            for (let dx = -2; dx <= 1; dx++) {
+                for (let dy = -1; dy <= 2; dy++) {
+                    targetCtx.drawImage(drawImg, drawX + dx * imgW, drawY + dy * imgH, imgW, imgH);
+                }
+            }
+            targetCtx.restore();
+        }
+
+        function drawCenterBloom(targetCtx, data, i, elapsed, time, w, h, maskX, maskY, maskW, maskH) {
+            if (!data.img.complete || data.img.naturalWidth === 0) return;
+            if (!demoStartTime) return;
+
+            const T_starts = [0.8, 2.2, 3.6];
+            const T_start = T_starts[i];
+            const t = elapsed - T_start;
+            const T_trans = 1.8;
+            if (t < 0 || t >= T_trans) return;
+
+            const p = t / T_trans;
+            const easeOutBack = (x) => 1 + 2.70158 * Math.pow(x - 1, 3) + 1.70158 * Math.pow(x - 1, 2);
+            const centerScale = 0.3 + 0.85 * easeOutBack(p);
+            const centerW = maskW * 0.65 * centerScale;
+            const centerH = centerW * (data.img.height / data.img.width);
+            const centerX = maskX + maskW / 2;
+            const centerY = maskY + maskH * 0.45 + Math.sin(time * 1.5) * 8;
+
+            let centerAlpha = p < 0.25 ? p / 0.25 : (1 - p) / 0.75;
+
+            if (!data.circularFeatheredCanvas && data.img.complete && data.img.naturalWidth > 0) {
+                data.circularFeatheredCanvas = createCircularFeatheredCanvas(data.img);
+            }
+            const bloomImg = data.circularFeatheredCanvas || data.img;
+
+            targetCtx.save();
+            targetCtx.globalCompositeOperation = 'screen';
+            targetCtx.globalAlpha = centerAlpha * 0.9;
+            targetCtx.drawImage(bloomImg, centerX - centerW / 2, centerY - centerH / 2, centerW, centerH);
+            targetCtx.restore();
+        }
+    
+                function runDemoLoop() {
+            const w = demoCanvas.width;
+            const h = demoCanvas.height;
+            const cx = w / 2;
+            const cy = h / 2;
+
+            if (!demoStartTime) return;
+            const elapsed = (Date.now() - demoStartTime) / 1000;
+            const time = Date.now() * 0.001;
+
+            const delta = 0.016;
+            flowingImages.forEach(data => {
+                const imgW = w * data.scale;
+                const imgH = h * data.scale;
+                data.yOffset += data.speedY * delta;
+                data.xOffset += data.speedX * delta;
+                if (data.yOffset > imgH) data.yOffset -= imgH;
+                if (data.xOffset > imgW) data.xOffset -= imgW;
+            });
+
+            // 1. ページ全体背景の描画
+            const bgCanvas = document.getElementById('bgWindCanvas');
+            if (bgCanvas) {
+                const bgW = window.innerWidth; const bgH = window.innerHeight;
+                if (bgCanvas.width !== bgW || bgCanvas.height !== bgH) {
+                    bgCanvas.width = bgW; bgCanvas.height = bgH;
+                }
+                const bgCtx = bgCanvas.getContext('2d');
+                bgCtx.fillStyle = '#001a2a';
+                bgCtx.fillRect(0, 0, bgW, bgH);
+            }
+
+            // 2. 中央のシルエットカード内の描画
+            demoCtx.fillStyle = '#001a2a';
+            demoCtx.fillRect(0, 0, w, h);
+
+            if (customSilhouetteMask) {
+                const maskAspect = customSilhouetteMask.width / customSilhouetteMask.height;
+                const maskH = h * 0.85;
+                const maskW = maskH * maskAspect;
+                const maskX = (w - maskW) / 2;
+                const maskY = h - maskH;
+
+                if (!maskColorCanvas) {
+                    maskColorCanvas = document.createElement('canvas');
+                    maskColorCtx = maskColorCanvas.getContext('2d');
+                }
+                if (maskColorCanvas.width !== customSilhouetteMask.width || maskColorCanvas.height !== customSilhouetteMask.height) {
+                    maskColorCanvas.width = customSilhouetteMask.width;
+                    maskColorCanvas.height = customSilhouetteMask.height;
+                }
+                maskColorCtx.globalCompositeOperation = 'source-over';
+                maskColorCtx.fillStyle = '#1a1a24';
+                maskColorCtx.fillRect(0, 0, maskColorCanvas.width, maskColorCanvas.height);
+                maskColorCtx.globalCompositeOperation = 'destination-in';
+                maskColorCtx.drawImage(customSilhouetteMask, 0, 0);
+
+                demoCtx.save();
+                demoCtx.shadowColor = 'rgba(200, 220, 255, 0.65)';
+                demoCtx.shadowBlur = 18;
+                demoCtx.drawImage(maskColorCanvas, maskX, maskY, maskW, maskH);
+                demoCtx.restore();
+
+                if (!bufferCanvas) {
+                    bufferCanvas = document.createElement('canvas');
+                    bufferCtx = bufferCanvas.getContext('2d');
+                }
+                if (bufferCanvas.width !== w || bufferCanvas.height !== h) {
+                    bufferCanvas.width = w; bufferCanvas.height = h;
+                }
+                bufferCtx.clearRect(0, 0, w, h);
+
+                flowingImages.forEach((data, i) => {
+                    drawFlowingInterior(bufferCtx, data, i, elapsed, time, cx, cy, w, h);
+                });
+
+                bufferCtx.save();
+                bufferCtx.globalCompositeOperation = 'destination-in';
+                bufferCtx.drawImage(customSilhouetteMask, maskX, maskY, maskW, maskH);
+                bufferCtx.restore();
+
+                demoCtx.drawImage(bufferCanvas, 0, 0);
+
+                flowingImages.forEach((data, i) => {
+                    drawCenterBloom(demoCtx, data, i, elapsed, time, w, h, maskX, maskY, maskW, maskH);
+                });
+            }
+
+            demoLoopId = requestAnimationFrame(runDemoLoop);
+        }
+    </script>
+</body>
+</html>
